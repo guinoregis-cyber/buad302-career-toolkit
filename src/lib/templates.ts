@@ -94,7 +94,7 @@ const followup: Template = {
       label: 'One specific thing they said that stuck with you',
       type: 'text',
       tag: 'required',
-      hint: 'Write it so it finishes the sentence "I especially appreciated…"',
+      hint: 'Write it so it finishes the sentence "What stuck with me was…"',
       placeholder: 'e.g., your advice to talk to people on more than one team',
     },
     {
@@ -124,22 +124,21 @@ const followup: Template = {
     const event = ph(stripEnd(val(v, 'event')), 'event');
     const extra = stripEnd(val(v, 'extra'));
     const lines: string[] = [];
-    if (v.channel !== 'linkedin') lines.push(`Subject: Thank you for the conversation at ${event}`, '');
+    if (v.channel !== 'linkedin') lines.push(`Subject: Thanks for talking at ${event}`, '');
     lines.push(`Hi ${ph(val(v, 'theirName'), 'their first name')},`, '');
 
     const detail = val(v, 'detail') ? stripEnd(val(v, 'detail')) : '[the specific thing they said]';
-    let opening = `Thank you for taking the time to talk with me at ${event}. I especially appreciated ${detail}.`;
+    let opening = `Thanks for talking with me at ${event}. What stuck with me was ${detail}.`;
     const why = sentence(val(v, 'why'));
     if (why) opening += ` ${why}`;
     lines.push(opening);
 
     const asks: Record<string, string> = {
-      stay: 'I would be glad to stay in touch.',
-      question: `If you have a moment, I would value your perspective on one question: ${extra ? extra + '?' : '[your question]'}`,
-      resource:
-        'If there is anyone or anything you would recommend I look into as I learn more about this area, I would be grateful for the suggestion.',
-      offered: `You kindly offered to help as I learn more about this area. If you are open to it, I would appreciate ${extra || '[what you would like help with]'}.`,
-      suggested: `Thank you also for suggesting I reach out to ${extra || '[name]'}. I will contact them and let you know how it goes.`,
+      stay: "I'd like to stay in touch, and I'll let you know how things go.",
+      question: `If you have a minute, I'd like to ask you one thing: ${extra ? extra + '?' : '[your question]'}`,
+      resource: "Is there anyone else you'd suggest I talk to, or anything I should read?",
+      offered: `When we talked, you offered to help. Would you be open to ${extra ? extra + '?' : '[what you would like help with]?'}`,
+      suggested: `Thanks also for suggesting I reach out to ${extra || '[name]'}. I'll contact them and let you know how it goes.`,
     };
     const ask = asks[v.ask] ?? '';
     if (ask) lines.push('', ask);
