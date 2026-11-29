@@ -187,7 +187,7 @@ const outreach: Template = {
       name: 'you',
       label: 'One line about you',
       type: 'text',
-      hint: 'Finishes the sentence "My name is [your name], …"',
+      hint: 'Finishes the sentence "I\'m [your name], …"',
       placeholder: 'e.g., a sophomore at USC studying business administration',
     },
     {
@@ -196,7 +196,7 @@ const outreach: Template = {
       type: 'text',
       tag: 'required',
       hint: 'Finishes the sentence "I\'m reaching out because…" Make it about them, not just their employer.',
-      placeholder: 'e.g., you moved from audit into strategy consulting, and I am trying to understand how people make that switch',
+      placeholder: "e.g., you moved from audit into strategy consulting, and I'm trying to understand how people make that switch",
     },
     {
       name: 'ask',
@@ -218,10 +218,10 @@ const outreach: Template = {
 
     if (v.channel !== 'linkedin') {
       const subjects: Record<string, string> = {
-        none: 'Student interested in your path',
-        alum: 'USC student reaching out',
+        none: 'Question about your path',
+        alum: 'USC student with a question about your path',
         mutual: `${linkExtra || '[name]'} suggested I reach out`,
-        recruiter: `Interest in ${linkExtra || '[role]'}`,
+        recruiter: `Question about ${linkExtra || '[role]'}`,
       };
       lines.push(`Subject: ${subjects[v.link] ?? subjects.none}`, '');
     }
@@ -229,25 +229,23 @@ const outreach: Template = {
     lines.push(`Hi ${ph(val(v, 'theirName'), 'their first name')},`, '');
 
     const you = val(v, 'you') ? stripEnd(val(v, 'you')) : '[one line about you]';
-    const intro: string[] = [`My name is ${name}, ${you}.`];
-    if (v.link === 'alum') intro.push('As a fellow Trojan, I hoped you might be open to hearing from a current student.');
-    if (v.link === 'mutual') intro.push(`${linkExtra || '[name]'} suggested I reach out to you.`);
-    if (v.link === 'recruiter') intro.push(`I am very interested in ${linkExtra || '[the role]'}.`);
-    lines.push(intro.join(' '), '');
-
+    const intro: string[] = [`I'm ${name}, ${you}.`];
+    if (v.link === 'alum') intro.push("I saw that you're a USC alum too.");
+    if (v.link === 'mutual') intro.push(`${linkExtra || '[name]'} suggested I get in touch.`);
+    if (v.link === 'recruiter') intro.push(`I'm interested in ${linkExtra || '[the role]'}.`);
     const why = val(v, 'why') ? stripEnd(val(v, 'why')) : '[why this person, specifically]';
-    lines.push(`I'm reaching out because ${why}.`, '');
+    intro.push(`I'm reaching out because ${why}.`);
+    lines.push(intro.join(' '), '');
 
     const q = stripEnd(val(v, 'askExtra'));
     const asks: Record<string, string> = {
-      call: 'Would you be open to a 15 to 20 minute call in the coming weeks? I am happy to work around your schedule.',
-      question: `Would you be willing to share your perspective on one question: ${q ? q + '?' : '[your question]'}`,
-      process: 'Could you share what you look for in candidates for this role, or the best way for me to be considered?',
+      call: 'Would you be open to a 15-minute call?',
+      question: `Could I ask you one question: ${q ? q + '?' : '[your question]?'}`,
+      process: 'Could you share what you look for in candidates for this role?',
     };
-    lines.push(`${asks[v.ask] ?? asks.call} If now is not a good time, I completely understand.`, '');
-    lines.push('Thank you for considering it.');
+    lines.push(`${asks[v.ask] ?? asks.call} No problem if now isn't a good time.`);
 
-    lines.push('', 'Best,', name);
+    lines.push('', v.channel === 'linkedin' ? 'Thanks,' : 'Best,', name);
     return lines.join('\n');
   },
   warnings(v) {
