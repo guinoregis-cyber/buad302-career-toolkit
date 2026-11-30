@@ -9,14 +9,87 @@ export const STAGES = {
 
 export type Stage = keyof typeof STAGES;
 
-// Home page: each stage written as a need, in journey order.
-export const STAGE_NEEDS: { id: Stage; need: string; blurb: string }[] = [
-  { id: 'explore', need: 'Figure out which careers fit you', blurb: 'Compare roles and industries before you commit.' },
-  { id: 'discover', need: 'Find opportunities', blurb: 'Look beyond one job board for employers and openings.' },
-  { id: 'network', need: 'Reach out and build connections', blurb: 'Contact people, prepare for conversations, make them count.' },
-  { id: 'apply', need: 'Apply strategically', blurb: 'Tailor your materials and choose where to spend your effort.' },
-  { id: 'interview', need: 'Prepare for interviews', blurb: 'Research the employer and practice your stories.' },
-  { id: 'follow-up', need: 'Follow up and keep in touch', blurb: 'Turn conversations into relationships that last.' },
+// Home page. Each entry names its playbook by file name (the id). Home shows an
+// entry as a link only when that playbook exists, so a future playbook appears
+// here automatically once its .mdx file is added: no broken links, no placeholders.
+// Future ids: before-a-career-fair, tailor-your-resume, interview-answers, after-an-interview.
+
+export interface Situation {
+  label: string;
+  playbook: string;
+}
+
+export const ABOUT_TO: Situation[] = [
+  { label: 'Go to a career fair or networking event', playbook: 'before-a-career-fair' },
+  { label: "Message someone I haven't met", playbook: 'cold-outreach' },
+  { label: 'Research a career, company or person', playbook: 'linkedin' },
+  { label: 'Apply to a posting', playbook: 'tailor-your-resume' },
+  { label: 'Have an interview', playbook: 'interview-answers' },
+];
+
+export const JUST_DID: Situation[] = [
+  { label: 'Met someone at a career fair, info session or class event', playbook: 'after-a-recruiting-event' },
+  { label: 'Had an interview', playbook: 'after-an-interview' },
+];
+
+// From class to recruiting: the map in CLAUDE.md. `playbook` lists candidates in
+// order; the first one that exists becomes the row's link. No guest speaker names.
+export interface ClassRow {
+  activity: string;
+  skill: string;
+  useFor: string;
+  playbook: string[];
+}
+
+export const CLASS_MAP: ClassRow[] = [
+  {
+    activity: 'Internship-fit pitch and elevator pitch',
+    skill: 'Say who you are, what you want and why you fit, in under a minute',
+    useFor: 'Introductions at events, the first line of outreach, "tell me about yourself"',
+    playbook: ['cold-outreach'],
+  },
+  {
+    activity: 'Impromptu presentations on a random topic',
+    skill: 'Pick an answer, give reasons, land it, with no prep',
+    useFor: 'Interview questions you did not expect, Q&A',
+    playbook: ['interview-answers'],
+  },
+  {
+    activity: 'Group presentations and Q&A',
+    skill: 'Structure a message, handle questions',
+    useFor: 'Interviews, employer presentations',
+    playbook: ['interview-answers'],
+  },
+  {
+    activity: 'Networking session',
+    skill: 'Start a conversation with someone you do not know',
+    useFor: 'Career fairs, info sessions, then following up',
+    playbook: ['before-a-career-fair', 'after-a-recruiting-event'],
+  },
+  {
+    activity: 'Team exercise with assigned roles',
+    skill: 'Communication changes with role and power',
+    useFor: 'Writing differently to a recruiter, a senior leader and a peer; teamwork stories for behavioral interviews',
+    playbook: ['cold-outreach'],
+  },
+  {
+    activity: 'Guest speakers',
+    skill: 'People who offer to help are warm contacts',
+    useFor: 'Following up with them the same week',
+    playbook: ['after-a-recruiting-event'],
+  },
+  {
+    activity: 'Resume and cover letter workshop',
+    skill: 'A solid base resume',
+    useFor: 'Tailoring it to one posting',
+    playbook: ['tailor-your-resume'],
+  },
+  {
+    activity: 'Mock interviews',
+    skill: 'Answering under pressure',
+    useFor: 'Preparing stories for real interviews',
+    playbook: ['interview-answers'],
+  },
 ];
 
 export const PILLARS = {
