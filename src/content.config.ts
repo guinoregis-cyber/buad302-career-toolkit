@@ -18,6 +18,8 @@ const playbooks = defineCollection({
     next: z.string().optional(),
     // "At a glance" box at the top: what to do, without opening anything.
     whenToUse: z.string().optional(),
+    // "From class": the class experience this builds on. Shown first, above At a glance.
+    fromClass: z.string().optional(),
     quickSteps: z.array(z.object({ label: z.string(), detail: z.string() })).optional(),
     courseLine: z.string().optional(),
     cta: z.object({ label: z.string(), href: z.string() }).optional(),

@@ -24,6 +24,12 @@ const next = d.next ? all.find((p) => p.id === d.next) : undefined;
       {d.whenToUse && <p class="when">{d.whenToUse}</p>}
       <p class="meta">{d.minutes} min read · {PILLARS[d.pillar]}</p>
     </header>
+    {d.fromClass && (
+      <section class="from-class" aria-labelledby="from-class">
+        <h2 id="from-class">From class</h2>
+        <p>{d.fromClass}</p>
+      </section>
+    )}
     {d.quickSteps && (
       <section class="glance" aria-labelledby="glance-title">
         <h2 id="glance-title">At a glance</h2>
