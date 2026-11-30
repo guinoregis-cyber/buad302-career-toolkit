@@ -273,7 +273,7 @@ const research: Template = {
       label: 'What you noticed in their path',
       type: 'text',
       tag: 'required',
-      hint: 'Finishes the sentence "I noticed that you…"',
+      hint: 'Finishes the sentence "I\'m reaching out because you…"',
       placeholder: 'e.g., moved from audit into corporate development after a few years',
     },
     {
@@ -281,7 +281,7 @@ const research: Template = {
       label: 'What you want to understand',
       type: 'text',
       tag: 'required',
-      hint: 'Finishes the sentence "I am trying to understand…"',
+      hint: 'Finishes the sentence "I\'d like to understand…"',
       placeholder: 'e.g., what skills made that move possible',
     },
   ],
@@ -290,21 +290,21 @@ const research: Template = {
     const obs = stripEnd(val(v, 'observation')) || '[what you noticed]';
     const q = stripEnd(val(v, 'question')) || '[your question]';
     return [
-      'RESEARCH NOTE',
+      'Research note',
       `Exploring: ${role}`,
       `What I noticed: ${obs}`,
       `My question: ${q}`,
       '',
-      'REASON TO REACH OUT',
-      '(Paste into "Why this person" in the Reach Out to Someone New playbook)',
+      'Your reason to reach out',
+      '(Paste this into "Why this person" in Reach Out to Someone New)',
       '',
-      `I noticed that you ${obs}, and as someone exploring ${role}, I am trying to understand ${q}.`,
+      `you ${obs}, and since I'm exploring ${role}, I'd like to understand ${q}.`,
     ].join('\n');
   },
   warnings(v) {
     const msgs: string[] = [];
     if (!val(v, 'observation')) msgs.push('Add one specific thing you noticed in their path. This is your reason to reach out.');
-    if (!val(v, 'question')) msgs.push('Add the question you want answered. It should be one their profile does not already answer.');
+    if (!val(v, 'question')) msgs.push("Add the question you want answered. Pick one their profile doesn't already answer.");
     if (msgs.length === 0 && hasBrackets(this.compose(v))) msgs.push('Fill in the [brackets].');
     return msgs;
   },
