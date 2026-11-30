@@ -508,4 +508,99 @@ const story: Template = {
   },
 };
 
-export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro, tailor, story };
+/* ---------- After an Interview ---------- */
+
+const INTERVIEW_DETAIL: Record<string, { label: string; placeholder: string }> = {
+  thanks: { label: 'Something specific you discussed', placeholder: 'e.g., how new analysts get feedback in their first month' },
+  status: { label: "When they said you'd hear back (blank if they didn't say)", placeholder: 'e.g., by the end of the month' },
+  rejection: { label: 'Something you enjoyed learning about (optional)', placeholder: "e.g., the team's work with healthcare clients" },
+  feedback: { label: 'Something you enjoyed learning about (optional)', placeholder: "e.g., the team's work with healthcare clients" },
+  offer: { label: 'When they need your answer (optional)', placeholder: 'e.g., by next Friday' },
+};
+
+const INTERVIEW_EXTRA: Record<string, { label: string; placeholder: string }> = {
+  thanks: { label: 'Why it stuck with you (optional)', placeholder: "e.g., that's the kind of team I'm looking for" },
+  status: { label: 'Any news to share (optional)', placeholder: 'e.g., I have another offer and need to answer by the 15th' },
+  offer: { label: 'A question about the offer (optional)', placeholder: 'e.g., when would the start date be' },
+};
+
+const interview: Template = {
+  defaults: { type: 'thanks' },
+  fields: [
+    {
+      name: 'type',
+      label: 'Your situation',
+      type: 'select',
+      options: [
+        { value: 'thanks', label: 'Thank-you after the interview' },
+        { value: 'status', label: 'Their timeline has passed' },
+        { value: 'rejection', label: 'They said no' },
+        { value: 'feedback', label: 'They said no: also ask for feedback' },
+        { value: 'offer', label: 'They made an offer' },
+      ],
+    },
+    { name: 'theirName', label: 'Their first name', type: 'text', placeholder: 'e.g., Jordan' },
+    { name: 'role', label: 'The role', type: 'text', placeholder: 'e.g., summer analyst' },
+    { name: 'detail', label: 'Details', type: 'text', dynamic: (v) => INTERVIEW_DETAIL[v.type] ?? null, resetWhen: 'type' },
+    { name: 'extra', label: 'More', type: 'text', dynamic: (v) => INTERVIEW_EXTRA[v.type] ?? null, resetWhen: 'type' },
+    { name: 'yourName', label: 'Your name', type: 'text' },
+  ],
+  compose(v) {
+    const type = v.type || 'thanks';
+    const role = ph(stripEnd(val(v, 'role')), 'role');
+    const detail = stripEnd(val(v, 'detail'));
+    const extra = stripEnd(val(v, 'extra'));
+    const lines: string[] = [];
+    const subjects: Record<string, string> = {
+      thanks: `Thank you, ${role} interview`,
+      status: `Following up on the ${role} role`,
+      rejection: `Thank you, ${role}`,
+      feedback: `Thank you, ${role}`,
+      offer: `Offer for the ${role} role`,
+    };
+    lines.push(`Subject: ${subjects[type] ?? subjects.thanks}`, '', `Hi ${ph(val(v, 'theirName'), 'their first name')},`, '');
+    if (type === 'status') {
+      lines.push(
+        detail
+          ? `I'm following up on my interview for the ${role} role. You mentioned I'd hear back ${detail}, so I wanted to check if there's an update on the timeline.`
+          : `I'm following up on my interview for the ${role} role and wanted to check if there's an update on next steps.`,
+      );
+      const news = sentence(extra);
+      lines.push('', `${news ? news + ' ' : ''}I'm still interested and happy to send anything else you need.`);
+    } else if (type === 'rejection' || type === 'feedback') {
+      const learned = detail ? ` I enjoyed learning about ${detail}.` : '';
+      lines.push(`Thank you for letting me know, and for the time you spent with me. I understand the decision.${learned}`, '');
+      lines.push(
+        type === 'feedback'
+          ? "I'd like to stay in touch. If you have a minute, any feedback on how I could be a stronger candidate would help."
+          : "I'd like to stay in touch.",
+      );
+    } else if (type === 'offer') {
+      lines.push(`Thank you so much for the offer for the ${role} role. I really appreciate the opportunity, and I enjoyed getting to know the team.`);
+      const asks: string[] = [];
+      if (extra) asks.push(`I have one question before I decide: ${extra}?`);
+      if (detail) asks.push(`Could you ${extra ? 'also ' : ''}confirm that you need my answer ${detail}?`);
+      lines.push('', [...asks, asks.length ? "I'll be in touch soon." : "I'll be in touch soon with my answer."].join(' '));
+    } else {
+      let opening = `Thank you for talking with me about the ${role} role. I enjoyed our conversation about ${detail || '[something specific you discussed]'}.`;
+      const why = sentence(extra);
+      if (why) opening += ` ${why}`;
+      lines.push(opening, '', "I'd be glad to share anything else that would help.");
+    }
+    lines.push('', 'Best,', ph(val(v, 'yourName'), 'your name'));
+    return lines.join('\n');
+  },
+  warnings(v) {
+    const type = v.type || 'thanks';
+    const msgs: string[] = [];
+    if (type === 'thanks' && !val(v, 'detail'))
+      msgs.push('Add one specific thing you discussed. Without it, this reads like a note sent to everyone.');
+    if (type === 'status' && !val(v, 'detail'))
+      msgs.push('No timeline given? Send this about a week after the interview, not sooner.');
+    if (hasBrackets(this.compose(v))) msgs.push('Fill in the [brackets] before sending.');
+    if (wordCount(this.compose(v)) > 150) msgs.push('This is getting long. Cut it so it reads in under a minute.');
+    return msgs;
+  },
+};
+
+export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro, tailor, story, interview };
