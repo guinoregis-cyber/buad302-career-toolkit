@@ -50,7 +50,7 @@ Do not name guest speakers or give details about them on the site.
 The site has three ways in. Build each one only when its pages exist.
 
 1. **Recruiting situations** (Home): "I'm about to…" and "I just…". Each situation links to one playbook. Stages stay as labels on playbook pages.
-2. **Industry pathways**: the "By industry" page (backlog 4). Not on Home until that page exists.
+2. **Industry pathways**: the "By industry" page (backlog 4), built at `src/pages/by-industry.astro` with its rows in `src/lib/industries.ts`. Linked once from Home, between "I just…" and the class map.
 3. **BUAD 302 connections** (Home): the From class to recruiting map.
 
 Situations and map rows live in `src/lib/labels.ts` and name a playbook by file name. Home links an entry only when that playbook exists, so new playbooks appear automatically. Use these file names for planned playbooks: `before-a-career-fair`, `tailor-your-resume`, `interview-answers`, `after-an-interview`.

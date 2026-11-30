@@ -177,6 +177,33 @@ body:has(.class-map) .site-footer { max-width: 56rem; }
   .section-title { margin-top: 1.25rem; }
 }
 
+/* By industry: a real table on wide screens, stacked rows on phones */
+main:has(.industry-table),
+body:has(.industry-table) .site-header,
+body:has(.industry-table) .site-footer { max-width: 72rem; }
+.industry-link { margin: 1.5rem 0 0; max-width: 40rem; }
+.industry-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 1rem 0; }
+.industry-table th, .industry-table td { text-align: left; vertical-align: top; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--neutral); }
+.industry-table thead th { font-size: 0.85rem; color: var(--muted); border-bottom-width: 2px; }
+.industry-links { list-style: none; padding: 0; margin: 0; }
+.industry-links li + li { margin-top: 0.35rem; }
+.industry-links a { font-weight: 600; }
+.industry-note { margin-bottom: 2rem; }
+@media (max-width: 52rem) {
+  .industry-table, .industry-table tbody, .industry-table tr, .industry-table th, .industry-table td { display: block; }
+  .industry-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .industry-table tr {
+    background: var(--surface);
+    border: 1px solid var(--neutral);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .industry-table th, .industry-table td { border: 0; padding: 0.2rem 0; }
+  .industry-table tbody th { font-size: 1.1rem; padding-bottom: 0.35rem; }
+  .industry-table td::before { content: attr(data-label); display: block; font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+}
+
 /* Expandable sections (native <details>: keyboard and no-JS friendly) */
 details {
   background: var(--surface);
