@@ -46,7 +46,7 @@ export const CLASS_MAP: ClassRow[] = [
     activity: 'Internship-fit pitch and elevator pitch',
     skill: 'Say who you are, what you want and why you fit, in under a minute',
     useFor: 'Introductions at events, the first line of outreach, "tell me about yourself"',
-    playbook: ['cold-outreach'],
+    playbook: ['before-a-career-fair', 'cold-outreach'],
   },
   {
     activity: 'Impromptu presentations on a random topic',

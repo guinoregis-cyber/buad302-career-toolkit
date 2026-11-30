@@ -18,7 +18,7 @@ A student should know what to do within 30 seconds, on a phone. Every sentence i
 
 Maximum 450 words of body text, excluding the tool. In this order:
 
-1. **From class** (1 or 2 sentences): the class experience this builds on, and the skill it gave. Visible, not collapsed.
+1. **From class** (1 or 2 sentences): the class experience this builds on, and the skill it gave. Visible, not collapsed. Put it in the `fromClass` frontmatter field, not as a `## From class` heading in the body. The layout shows it above At a glance.
 2. **At a glance**: 3 or 4 steps (the `quickSteps` field).
 3. **The tool**: message builder or equivalent, right after.
 4. **If this happened, do this**: up to 8 one-line rules. "They offered to help → name one small thing and ask this week."
