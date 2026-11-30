@@ -74,6 +74,13 @@ Nobody will maintain this site after launch.
 - `src/site.config.ts`: site name, tagline, disclaimer.
 - `src/styles/global.css`: all styles.
 
+## Status
+
+- Done: backlog items 1 to 4. Seven playbooks (`after-a-recruiting-event`, `cold-outreach`, `linkedin`, `before-a-career-fair`, `tailor-your-resume`, `interview-answers`, `after-an-interview`), each with its own builder in `src/lib/templates.ts`. Home with situations, the industry link and the class map. The By industry page.
+- Next: backlog item 5 (visual design), then 6 (final checks).
+- Open items for item 5: builder preview box is too tall for short outputs; two warnings run together in one block; the word count shows on every builder, even where it adds little; the By industry "Start with" column wraps long titles on desktop; pages have no link back to Home other than the site title.
+- Open items for item 6: the By industry rows are qualified but not checked against a source; add the USC Career Center homepage as a verified external link (at most 3 site-wide); write the About page.
+
 ## Backlog (in order)
 
 1. Rewrite the 3 existing playbooks to the format above, one at a time.
