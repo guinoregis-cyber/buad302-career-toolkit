@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { INDUSTRIES } from '../lib/industries';
+import { url } from '../lib/url';
+
+const byId = new Map((await getCollection('playbooks')).map((p) => [p.id, p]));
+const rows = INDUSTRIES.map((r) => ({
+  ...r,
+  links: r.playbooks.flatMap((id) => {
+    const p = byId.get(id);
+    return p ? [{ href: url(`playbooks/${p.id}/`), title: p.data.title }] : [];
+  }),
+}));
+const cols = ['Roles to explore', 'Common interview formats', "What's different", 'Where to check current timelines', 'Start with'];
+---
+<Base title="By industry">
+  <section class="hero">
+    <h1>By industry</h1>
+    <p class="lede">The seven playbooks work in every field. This table shows what tends to differ.</p>
+    <p class="meta">Processes vary by employer and role. Confirm details with each employer.</p>
+  </section>
+
+  <table class="industry-table" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Field</th>
+        {cols.map((c) => <th scope="col" role="columnheader">{c}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((r) => (
+        <tr role="row">
+          <th scope="row" role="rowheader">{r.name}</th>
+          <td role="cell" data-label={cols[0]}>{r.roles}</td>
+          <td role="cell" data-label={cols[1]}>{r.formats}</td>
+          <td role="cell" data-label={cols[2]}>{r.differs}</td>
+          <td role="cell" data-label={cols[3]}>{r.check}</td>
+          <td role="cell" data-label={cols[4]}>
+            <ul class="industry-links">
+              {r.links.map((l) => <li><a href={l.href}>{l.title}</a></li>)}
+            </ul>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="meta industry-note">Every field: check the employer's own careers page first, and ask a recruiter when something is unclear.</p>
+</Base>
