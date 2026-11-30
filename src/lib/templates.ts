@@ -434,4 +434,78 @@ const tailor: Template = {
   },
 };
 
-export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro, tailor };
+/* ---------- Interview Answers: behavioral story ---------- */
+
+const story: Template = {
+  copyLabel: 'Copy answer',
+  defaults: {},
+  fields: [
+    { name: 'question', label: 'The question', type: 'text', tag: 'optional', placeholder: 'e.g., Tell me about a time you solved a problem' },
+    {
+      name: 'situation',
+      label: 'The situation',
+      type: 'text',
+      hint: 'One or two sentences: where you were and what was at stake.',
+      placeholder: "e.g., Two weeks before our club's career night, half our speakers cancelled",
+    },
+    {
+      name: 'action',
+      label: 'What you did and decided',
+      type: 'text',
+      tag: 'required',
+      hint: 'Your own steps and choices, even if it was a team effort.',
+      placeholder: 'e.g., I called alumni from our member list and booked three replacements in four days',
+    },
+    {
+      name: 'why',
+      label: 'Why you did it that way',
+      type: 'text',
+      tag: 'optional',
+      hint: 'Finishes the sentence "…because…"',
+      placeholder: 'e.g., they were the fastest people to reach',
+    },
+    {
+      name: 'result',
+      label: 'The result',
+      type: 'text',
+      tag: 'required',
+      hint: "What changed. If it didn't go well, say so.",
+      placeholder: 'e.g., we held the event as planned and 60 students came',
+    },
+    {
+      name: 'takeaway',
+      label: 'What you learned',
+      type: 'text',
+      tag: 'optional',
+      placeholder: 'e.g., now I keep a backup list for every event',
+    },
+  ],
+  compose(v) {
+    const lines: string[] = [];
+    const q = stripEnd(val(v, 'question'));
+    if (q) lines.push(`Question: ${sentence(val(v, 'question'))}`, '');
+    const situation = sentence(val(v, 'situation')) || '[The situation.]';
+    const action = stripEnd(val(v, 'action')) || '[What you did and decided]';
+    const why = stripEnd(val(v, 'why'));
+    const result = sentence(val(v, 'result')) || '[The result.]';
+    const parts = [situation, why ? `${action}, because ${why}.` : `${action}.`, result];
+    const takeaway = sentence(val(v, 'takeaway'));
+    if (takeaway) parts.push(takeaway);
+    lines.push(parts.join(' '));
+    return lines.join('\n');
+  },
+  warnings(v) {
+    const msgs: string[] = [];
+    const action = val(v, 'action');
+    if (!action) msgs.push("Add what you did. That's the center of the answer.");
+    else {
+      if (/\b(responsible for|in charge of|my duties|tasked with)\b/i.test(action)) msgs.push('Tip: that phrase is fine, but also say the specific steps you took and what you decided.');
+    }
+    if (!val(v, 'result')) msgs.push("Add the result. If it didn't go well, say so, and add what you learned.");
+    if (words(val(v, 'situation')) > 40) msgs.push('The situation is long. Keep it brief so most of the answer is what you did.');
+    if (wordCount(this.compose(v)) > 250) msgs.push('This is a long answer. Say it out loud once; if it drags, shorten the situation first.');
+    return msgs;
+  },
+};
+
+export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro, tailor, story };
