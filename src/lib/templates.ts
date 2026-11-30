@@ -310,4 +310,62 @@ const research: Template = {
   },
 };
 
-export const TEMPLATES: Record<string, Template> = { followup, outreach, research };
+/* ---------- Before a Career Fair: 20-second intro ---------- */
+
+const intro: Template = {
+  copyLabel: 'Copy intro',
+  defaults: {},
+  fields: [
+    { name: 'yourName', label: 'Your name', type: 'text' },
+    {
+      name: 'you',
+      label: 'Who you are',
+      type: 'text',
+      hint: 'Finishes the sentence "Hi, I\'m [your name], …"',
+      placeholder: 'e.g., a sophomore at USC studying business administration',
+    },
+    {
+      name: 'want',
+      label: "What you're looking for",
+      type: 'text',
+      hint: 'Finishes the sentence "I\'m looking for…"',
+      placeholder: 'e.g., a summer internship in marketing',
+    },
+    {
+      name: 'fit',
+      label: 'One thing you did that shows fit',
+      type: 'text',
+      tag: 'required',
+      hint: 'Something you did, not a trait. Finishes the sentence "…and I…"',
+      placeholder: "e.g., I led a class project on how a company could grow its customer base",
+    },
+    {
+      name: 'question',
+      label: 'Your question for them',
+      type: 'text',
+      tag: 'required',
+      hint: "One their website doesn't answer.",
+      placeholder: 'e.g., what do interns work on in their first month',
+    },
+  ],
+  compose(v) {
+    const name = ph(val(v, 'yourName'), 'your name');
+    const you = stripEnd(val(v, 'you')) || '[who you are]';
+    const want = stripEnd(val(v, 'want')) || "[what you're looking for]";
+    const fit = stripEnd(val(v, 'fit')) || '[one thing you did]';
+    const q = stripEnd(val(v, 'question'));
+    const question = q ? `${q.charAt(0).toUpperCase()}${q.slice(1)}?` : '[your question]?';
+    return `Hi, I'm ${name}, ${you}. I'm looking for ${want}, and ${fit}. ${question}`;
+  },
+  warnings(v) {
+    const msgs: string[] = [];
+    if (!val(v, 'fit')) msgs.push('Add one thing you did. A trait like "hardworking" is easy to forget.');
+    if (!val(v, 'question')) msgs.push("Add one question their website doesn't answer.");
+    const text = this.compose(v);
+    if (msgs.length === 0 && hasBrackets(text)) msgs.push('Fill in the [brackets].');
+    if (wordCount(text) > 55) msgs.push('This is over 55 words, which is more than about 20 seconds out loud. Say it once; if it feels long, trim it.');
+    return msgs;
+  },
+};
+
+export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro };
