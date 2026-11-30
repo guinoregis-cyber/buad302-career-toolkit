@@ -368,4 +368,70 @@ const intro: Template = {
   },
 };
 
-export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro };
+/* ---------- Tailor Your Resume: requirement-to-proof plan ---------- */
+
+const REQ_EXAMPLES = [
+  ['e.g., data analysis', 'e.g., analyzed survey results for a class project on campus dining'],
+  ['e.g., working with clients', 'e.g., handled customer questions at a part-time retail job'],
+  ['e.g., Excel', 'e.g., built the budget tracker for a club with a $5,000 budget'],
+];
+
+const tailor: Template = {
+  copyLabel: 'Copy plan',
+  defaults: {},
+  fields: [
+    { name: 'role', label: 'Role you are applying for', type: 'text', placeholder: 'e.g., marketing intern' },
+    ...[1, 2, 3].flatMap((n) => [
+      {
+        name: `req${n}`,
+        label: `Requirement ${n}`,
+        type: 'text' as const,
+        tag: n === 1 ? ('required' as const) : ('optional' as const),
+        hint: n === 1 ? 'Copy it from the posting: listed first, repeated, or marked required.' : undefined,
+        placeholder: REQ_EXAMPLES[n - 1][0],
+      },
+      {
+        name: `ev${n}`,
+        label: `Your proof for requirement ${n}`,
+        type: 'text' as const,
+        hint: n === 1 ? 'Something you did. Include a number only if it is accurate and shows the result.' : undefined,
+        placeholder: REQ_EXAMPLES[n - 1][1],
+      },
+    ]),
+  ],
+  compose(v) {
+    const role = stripEnd(val(v, 'role')) || '[role]';
+    const lines = [`Tailoring plan: ${role}`];
+    const rows = [1, 2, 3].filter((n) => val(v, `req${n}`) || val(v, `ev${n}`));
+    const list = rows.length ? rows : [1];
+    list.forEach((n, i) => {
+      const req = stripEnd(val(v, `req${n}`)) || '[requirement]';
+      const ev = stripEnd(val(v, `ev${n}`));
+      lines.push('', `${i + 1}. They want: ${req}`);
+      if (ev || !rows.length) {
+        lines.push(`   Your proof: ${ev || '[your proof]'}`);
+        lines.push('   Is it easy to spot on your resume?');
+      } else {
+        lines.push("   Your proof: none yet. Show a related skill if you have one, and don't claim this one.");
+      }
+    });
+    lines.push(
+      '',
+      "Then: make sure your strongest matches stand out, use the posting's words where they're accurate, and trim bullets that match nothing if you need space.",
+    );
+    return lines.join('\n');
+  },
+  warnings(v) {
+    const msgs: string[] = [];
+    if (!val(v, 'req1')) msgs.push('Add at least one requirement from the posting.');
+    [1, 2, 3].forEach((n) => {
+      const req = val(v, `req${n}`);
+      const ev = val(v, `ev${n}`);
+      if (req && !ev) msgs.push(`No direct proof for "${stripEnd(req)}" yet. That's fine. Think about a related skill, and don't claim this one.`);
+      if (ev && !req) msgs.push(`Add the requirement that proof ${n} answers.`);
+    });
+    return msgs;
+  },
+};
+
+export const TEMPLATES: Record<string, Template> = { followup, outreach, research, intro, tailor };
