@@ -6,8 +6,10 @@ interface Props {
 const { id, items } = Astro.props;
 ---
 <section class="checklist" data-checklist={id} aria-labelledby={`cl-${id}`}>
-  <h2 id={`cl-${id}`}>Checklist</h2>
-  <p class="meta" data-progress aria-live="polite"></p>
+  <div class="checklist__head">
+    <h2 id={`cl-${id}`}>Checklist</h2>
+    <p class="checklist__progress" data-progress aria-live="polite"></p>
+  </div>
   <ul>
     {items.map((item) => (
       <li>
@@ -15,10 +17,12 @@ const { id, items } = Astro.props;
       </li>
     ))}
   </ul>
-  <p class="hint" data-storage-note hidden>
-    Progress is saved only in this browser on this device. Clearing your browser data resets it.
-  </p>
-  <button type="button" class="secondary" data-reset hidden>Reset checklist</button>
+  <div class="checklist__foot" data-foot hidden>
+    <p class="checklist__note" data-storage-note>
+      Progress is saved only in this browser on this device. Clearing your browser data resets it.
+    </p>
+    <button type="button" class="button button--secondary" data-reset>Reset checklist</button>
+  </div>
 </section>
 
 <script>
@@ -45,6 +49,7 @@ const { id, items } = Astro.props;
     const progress = root.querySelector<HTMLElement>('[data-progress]')!;
     const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
     const note = root.querySelector<HTMLElement>('[data-storage-note]')!;
+    const foot = root.querySelector<HTMLElement>('[data-foot]')!;
 
     const saved = load(id);
     boxes.forEach((b, i) => (b.checked = Boolean(saved[i])));
@@ -52,6 +57,7 @@ const { id, items } = Astro.props;
     const update = () => {
       const done = boxes.filter((b) => b.checked).length;
       progress.textContent = `${done} of ${boxes.length} done`;
+      root.classList.toggle('is-complete', done === boxes.length);
       if (!save(id, boxes.map((b) => b.checked))) {
         note.textContent = 'This browser is not saving progress (private browsing may block it).';
       }
@@ -63,8 +69,7 @@ const { id, items } = Astro.props;
       update();
     });
 
-    reset.hidden = false;
-    note.hidden = false;
+    foot.hidden = false;
     update();
   });
 </script>

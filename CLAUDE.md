@@ -69,17 +69,18 @@ Nobody will maintain this site after launch.
 
 - `src/content/playbooks/*.mdx`: one file per playbook. Fields are validated in `src/content.config.ts`.
 - `src/lib/templates.ts`: message builders, defined as data (fields, wording, warnings).
-- `src/components/`: `MessageBuilder.astro`, `Checklist.astro`.
+- `src/components/`: `MessageBuilder.astro`, `Checklist.astro`. A builder shows a word count only when its template sets `showCount`.
 - `src/pages/index.astro`: Home. `src/pages/playbooks/[id].astro`: playbook layout.
 - `src/site.config.ts`: site name, tagline, disclaimer.
-- `src/styles/global.css`: all styles.
+- `src/styles/global.css`: all styles. Colors, type sizes, spacing and widths are named settings at the top (`:root`).
+- `src/lib/icons.ts`: the small inline icons (Home situations, From class).
+- `src/lib/playbook-sections.mjs`: build-time helper that wraps each playbook `##` section and splits "situation → action" rules for styling. It never changes wording. Keep the four body headings as they are (`If this happened, do this`, `Weak vs. strong`, `Don't`, and the tool heading) and the `**Weak:**` / `**Strong:**` labels.
 - `design/handoff.md`: the design brief for Task 5. Not part of the built site.
 
 ## Status
 
 - Done: backlog items 1 to 4. Seven playbooks (`after-a-recruiting-event`, `cold-outreach`, `linkedin`, `before-a-career-fair`, `tailor-your-resume`, `interview-answers`, `after-an-interview`), each with its own builder in `src/lib/templates.ts`. Home with situations, the industry link and the class map. The By industry page.
-- Next: backlog item 5, stage (a): design handoff brief under review. Then 6 (final checks).
-- Open items for item 5: builder preview box is too tall for short outputs; two warnings run together in one block; the word count shows on every builder, even where it adds little; the By industry "Start with" column wraps long titles on desktop; pages have no link back to Home other than the site title.
+- Item 5: redesign implemented (design on the Claude Design canvas, page "Final design"); pull request open for review. Then 6 (final checks).
 - Open items for item 6: the By industry rows are qualified but not checked against a source; add the USC Career Center homepage as a verified external link (at most 3 site-wide); write the About page.
 
 ## Backlog (in order)

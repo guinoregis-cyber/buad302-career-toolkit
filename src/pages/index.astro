@@ -4,6 +4,7 @@ import { SITE } from '../site.config';
 import { getCollection } from 'astro:content';
 import { ABOUT_TO, JUST_DID, CLASS_MAP, type Situation } from '../lib/labels';
 import { url } from '../lib/url';
+import { PLAYBOOK_ICONS, DEFAULT_ICON, ICONS, svg } from '../lib/icons';
 
 const playbooks = await getCollection('playbooks');
 const byId = new Map(playbooks.map((p) => [p.id, p]));
@@ -12,7 +13,9 @@ const byId = new Map(playbooks.map((p) => [p.id, p]));
 const live = (list: Situation[]) =>
   list.flatMap((s) => {
     const p = byId.get(s.playbook);
-    return p ? [{ label: s.label, href: url(`playbooks/${p.id}/`), title: p.data.title, minutes: p.data.minutes }] : [];
+    return p
+      ? [{ label: s.label, href: url(`playbooks/${p.id}/`), title: p.data.title, icon: svg(PLAYBOOK_ICONS[p.id] ?? DEFAULT_ICON) }]
+      : [];
   });
 const aboutTo = live(ABOUT_TO);
 const justDid = live(JUST_DID);
@@ -24,56 +27,75 @@ const classMap = CLASS_MAP.map((row) => {
 ---
 <Base>
   <section class="hero">
-    <h1>{SITE.tagline}</h1>
-    <p class="lede">{SITE.intro}</p>
+    <div class="container">
+      <h1>{SITE.tagline}</h1>
+      <p class="hero__lede">{SITE.intro}</p>
+    </div>
   </section>
 
-  {aboutTo.length > 0 && (
-    <section aria-labelledby="about-to-title">
-      <h2 id="about-to-title" class="section-title">I'm about to…</h2>
-      <ul class="situations">
-        {aboutTo.map((s) => (
-          <li>
-            <a href={s.href}>
-              <span class="situation-label">{s.label}</span>
-              <span class="meta">{s.title} · {s.minutes} min</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <div class="container home-situations">
+    {aboutTo.length > 0 && (
+      <section class="panel panel--about" aria-labelledby="about-to-title">
+        <h2 id="about-to-title" class="panel__title">I'm about to…</h2>
+        <ul class="tiles tiles--two">
+          {aboutTo.map((s) => (
+            <li>
+              <a class="tile" href={s.href}>
+                <span class="tile__icon" set:html={s.icon} />
+                <span class="tile__text">
+                  <span class="tile__label">{s.label}</span>
+                  <span class="tile__sub">{s.title}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-  {justDid.length > 0 && (
-    <section aria-labelledby="just-did-title">
-      <h2 id="just-did-title" class="section-title">I just…</h2>
-      <ul class="situations">
-        {justDid.map((s) => (
-          <li>
-            <a href={s.href}>
-              <span class="situation-label">{s.label}</span>
-              <span class="meta">{s.title} · {s.minutes} min</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+    <div class="home-side">
+      {justDid.length > 0 && (
+        <section class="panel" aria-labelledby="just-did-title">
+          <h2 id="just-did-title" class="panel__title">I just…</h2>
+          <ul class="tiles">
+            {justDid.map((s) => (
+              <li>
+                <a class="tile" href={s.href}>
+                  <span class="tile__icon" set:html={s.icon} />
+                  <span class="tile__text">
+                    <span class="tile__label">{s.label}</span>
+                    <span class="tile__sub">{s.title}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-  <p class="industry-link">
-    <strong>Recruiting for a specific field?</strong> <a href={url('by-industry/')}>See what's different by industry.</a>
-  </p>
+      <a class="industry-card" href={url('by-industry/')}>
+        <span class="industry-card__icon" set:html={svg(ICONS.briefcase)} />
+        <span>
+          <strong>Recruiting for a specific field?</strong>
+          <span class="industry-card__link">See what's different by industry.</span>
+        </span>
+      </a>
+    </div>
+  </div>
 
-  <section aria-labelledby="class-map-title">
+  <section class="container class-map-section" aria-labelledby="class-map-title">
     <h2 id="class-map-title" class="section-title">From class to recruiting</h2>
-    <p class="meta">Find something you did in BUAD 302. Use the skill here.</p>
+    <p class="section-intro">Find something you did in BUAD 302. Use the skill here.</p>
     <ul class="class-map">
       {classMap.map((row) => (
-        <li>
-          <h3>{row.activity}</h3>
-          <p><span class="row-label">Skill:</span> {row.skill}</p>
-          <p><span class="row-label">Use it for:</span> {row.useFor}</p>
-          {row.link && <p class="row-link"><a href={row.link.href}>{row.link.title} →</a></p>}
+        <li class="map-row">
+          <h3 class="map-row__class">{row.activity}</h3>
+          <span class="map-row__arrow" aria-hidden="true" set:html={svg(ICONS.arrow, 22)} />
+          <div class="map-row__use">
+            <p><strong>Skill:</strong> {row.skill}</p>
+            <p><strong>Use it for:</strong> {row.useFor}</p>
+          </div>
+          {row.link && <a class="map-row__link" href={row.link.href}>{row.link.title} <span aria-hidden="true">→</span></a>}
         </li>
       ))}
     </ul>

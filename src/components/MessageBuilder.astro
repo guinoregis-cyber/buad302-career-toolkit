@@ -9,19 +9,25 @@ const t = TEMPLATES[kind];
 const v: Values = { ...t.defaults };
 const initial = t.compose(v);
 const id = (name: string) => `${kind}-${name}`;
+// Starting height for the preview (used as-is without JavaScript): fit the default text,
+// assuming about 44 characters per line, between 4 and 18 lines.
+const rows = Math.min(18, Math.max(4, initial.split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 44)), 0)));
+const tagText = { required: 'Required', optional: 'Optional' } as const;
 ---
 <div class="builder" data-builder={kind}>
-  <form class="builder-form" onsubmit="return false">
+  <form class="builder__form" onsubmit="return false">
     {t.fields.map((f) => {
       if (f.type === 'radio') {
         return (
-          <fieldset class="row">
-            <legend>{f.label}</legend>
-            {f.options!.map((o) => (
-              <label class="inline">
-                <input type="radio" name={f.name} value={o.value} checked={v[f.name] === o.value} /> {o.label}
-              </label>
-            ))}
+          <fieldset class="field field--choice">
+            <legend class="field__label">{f.label}</legend>
+            <div class="choice">
+              {f.options!.map((o) => (
+                <label class="choice__option">
+                  <input type="radio" name={f.name} value={o.value} checked={v[f.name] === o.value} /> <span>{o.label}</span>
+                </label>
+              ))}
+            </div>
           </fieldset>
         );
       }
@@ -29,11 +35,11 @@ const id = (name: string) => `${kind}-${name}`;
       const hintId = f.hint ? `${id(f.name)}-hint` : undefined;
       return (
         <div class="field" data-field={f.name} hidden={spec === null}>
-          <label for={id(f.name)}>
+          <label class="field__label" for={id(f.name)}>
             <span data-label>{spec?.label ?? f.label}</span>
-            {f.tag && <span class={f.tag === 'required' ? 'req' : 'opt'}> ({f.tag})</span>}
+            {f.tag && <span class={`tag tag--${f.tag}`}>{tagText[f.tag]}</span>}
           </label>
-          {f.hint && <p class="hint" id={hintId}>{f.hint}</p>}
+          {f.hint && <p class="field__hint" id={hintId}>{f.hint}</p>}
           {f.type === 'select' ? (
             <select id={id(f.name)} name={f.name}>
               {f.options!.map((o) => (
@@ -49,16 +55,16 @@ const id = (name: string) => `${kind}-${name}`;
     })}
   </form>
 
-  <div class="builder-preview">
-    <label for={id('output')}>Preview</label>
-    <textarea id={id('output')} readonly rows="16">{initial}</textarea>
-    <p class="warn" data-warn role="status"></p>
-    <div class="builder-actions">
-      <button type="button" data-copy hidden>{t.copyLabel ?? 'Copy message'}</button>
-      <span class="meta" data-count aria-live="polite"></span>
+  <div class="builder__preview">
+    <div class="preview__head">
+      <label for={id('output')}>Preview</label>
+      {t.showCount && <span class="preview__count" data-count aria-live="polite"></span>}
     </div>
-    <noscript><p class="hint">The live preview needs JavaScript. Use the template above and fill in the brackets yourself.</p></noscript>
-    <p class="hint">Nothing you type is sent or stored. It disappears when you leave the page.</p>
+    <textarea id={id('output')} readonly rows={rows}>{initial}</textarea>
+    <div role="status" aria-live="polite"><ul class="tips" data-warn hidden></ul></div>
+    <button type="button" class="button button--block" data-copy hidden>{t.copyLabel ?? 'Copy message'}</button>
+    <noscript><p class="preview__note">The live preview needs JavaScript. Use the template above and fill in the brackets yourself.</p></noscript>
+    <p class="preview__note">Nothing you type is sent or stored. It disappears when you leave the page.</p>
   </div>
 </div>
 
@@ -70,8 +76,8 @@ const id = (name: string) => `${kind}-${name}`;
     if (!t) return;
     const form = root.querySelector('form')!;
     const output = root.querySelector<HTMLTextAreaElement>('textarea')!;
-    const warn = root.querySelector<HTMLElement>('[data-warn]')!;
-    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const warn = root.querySelector<HTMLUListElement>('[data-warn]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]');
     const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
     const copyLabel = t.copyLabel ?? 'Copy message';
     copy.hidden = false;
@@ -81,6 +87,17 @@ const id = (name: string) => `${kind}-${name}`;
       const v: Values = {};
       t.fields.forEach((f) => (v[f.name] = String(d.get(f.name) ?? '')));
       return v;
+    };
+
+    // Grow or shrink the preview to fit its text (about 4 to 24 lines, then it scrolls).
+    const fit = () => {
+      const cs = getComputedStyle(output);
+      const line = parseFloat(cs.lineHeight) || 24;
+      const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      output.style.height = 'auto';
+      const borders = output.offsetHeight - output.clientHeight;
+      const h = Math.min(Math.max(output.scrollHeight, line * 4 + padY), line * 24 + padY) + borders;
+      output.style.height = `${h}px`;
     };
 
     const render = () => {
@@ -96,8 +113,17 @@ const id = (name: string) => `${kind}-${name}`;
       });
       const text = t.compose(v);
       output.value = text;
-      count.textContent = `${wordCount(text)} words`;
-      warn.textContent = t.warnings(v).join(' ');
+      if (count) count.textContent = `${wordCount(text)} words`;
+      const tips = t.warnings(v);
+      warn.replaceChildren(
+        ...tips.map((m) => {
+          const li = document.createElement('li');
+          li.textContent = m;
+          return li;
+        }),
+      );
+      warn.hidden = tips.length === 0;
+      fit();
     };
 
     // Clear dependent fields when the choice they depend on changes.
@@ -109,16 +135,23 @@ const id = (name: string) => `${kind}-${name}`;
 
     form.addEventListener('input', render);
     form.addEventListener('change', render);
+    window.addEventListener('resize', fit);
 
+    let timer: number | undefined;
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(output.value);
         copy.textContent = 'Copied';
+        copy.classList.add('is-copied');
       } catch {
         output.select();
         copy.textContent = 'Press Ctrl+C / Cmd+C to copy';
       }
-      setTimeout(() => (copy.textContent = copyLabel), 2500);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        copy.textContent = copyLabel;
+        copy.classList.remove('is-copied');
+      }, 2500);
     });
 
     render();
