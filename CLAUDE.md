@@ -73,11 +73,12 @@ Nobody will maintain this site after launch.
 - `src/pages/index.astro`: Home. `src/pages/playbooks/[id].astro`: playbook layout.
 - `src/site.config.ts`: site name, tagline, disclaimer.
 - `src/styles/global.css`: all styles.
+- `design/handoff.md`: the design brief for Task 5. Not part of the built site.
 
 ## Status
 
 - Done: backlog items 1 to 4. Seven playbooks (`after-a-recruiting-event`, `cold-outreach`, `linkedin`, `before-a-career-fair`, `tailor-your-resume`, `interview-answers`, `after-an-interview`), each with its own builder in `src/lib/templates.ts`. Home with situations, the industry link and the class map. The By industry page.
-- Next: backlog item 5 (visual design), then 6 (final checks).
+- Next: backlog item 5, stage (a): design handoff brief under review. Then 6 (final checks).
 - Open items for item 5: builder preview box is too tall for short outputs; two warnings run together in one block; the word count shows on every builder, even where it adds little; the By industry "Start with" column wraps long titles on desktop; pages have no link back to Home other than the site title.
 - Open items for item 6: the By industry rows are qualified but not checked against a source; add the USC Career Center homepage as a verified external link (at most 3 site-wide); write the About page.
 
@@ -87,5 +88,5 @@ Nobody will maintain this site after launch.
 2. Rebuild Home: "I'm about to…" and "I just…" situations, plus the From class to recruiting map. Remove the stage cards and any "being written" text.
 3. New playbooks: Before a career fair or networking event; Tailor your resume to a posting; Interview answers ("tell me about yourself" and behavioral stories); After an interview.
 4. One "By industry" page with a single table: role types, interview format, how to check current timelines. No dates.
-5. Apply the visual design (from Claude Design) to Home and the playbook page.
+5. Visual redesign, design first. (a) Approve the design handoff brief (`design/handoff.md`). (b) In Claude Design, explore three directions for Home (desktop and phone) and pick one. (c) Approve a design system and the playbook page with its builder (desktop and phone). (d) Implement in Astro as CSS settings and justified markup changes, with no new dependencies and no content changes, then apply it to By industry and 404. Includes the open items listed in Status. Light mode only. Design prototypes are a reference, never copied into the site. One pull request.
 6. Final checks: every stage has content, no broken links, 375px phone test, no-JavaScript test, About page, ZIP copy of `docs/`.
