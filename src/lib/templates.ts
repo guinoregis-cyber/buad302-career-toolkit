@@ -27,6 +27,8 @@ export interface Field {
 export interface Template {
   /** Button text; defaults to "Copy message". */
   copyLabel?: string;
+  /** Show the live word count. Only for builders with a length tip. */
+  showCount?: boolean;
   fields: Field[];
   defaults: Values;
   compose: (v: Values) => string;
@@ -167,6 +169,7 @@ const OUTREACH_ASK_EXTRA: Record<string, { label: string; placeholder: string }>
 };
 
 const outreach: Template = {
+  showCount: true,
   defaults: { channel: 'email', link: 'none', ask: 'call' },
   fields: [
     CHANNEL,
@@ -313,6 +316,7 @@ const research: Template = {
 /* ---------- Before a Career Fair: 20-second intro ---------- */
 
 const intro: Template = {
+  showCount: true,
   copyLabel: 'Copy intro',
   defaults: {},
   fields: [
@@ -437,6 +441,7 @@ const tailor: Template = {
 /* ---------- Interview Answers: behavioral story ---------- */
 
 const story: Template = {
+  showCount: true,
   copyLabel: 'Copy answer',
   defaults: {},
   fields: [

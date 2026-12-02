@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { satteri } from '@astrojs/markdown-satteri';
+import { playbookSections } from './src/lib/playbook-sections.mjs';
 
 // Zero-maintenance setup:
 // - The built site goes into /docs and is committed to the repo.
@@ -12,4 +14,6 @@ export default defineConfig({
   outDir: './docs',
   trailingSlash: 'always',
   integrations: [mdx()],
+  // playbookSections wraps playbook sections for styling. Changes structure only, never wording.
+  markdown: { processor: satteri({ hastPlugins: [playbookSections] }) },
 });
